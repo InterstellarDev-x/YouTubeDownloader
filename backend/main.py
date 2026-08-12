@@ -50,6 +50,22 @@ def cleanup_old_files():
 # machine holds the tunnel open, not this server's own (flagged) IP.
 HOME_PROXY = "socks5h://127.0.0.1:1080"
 
+# Netscape-format cookies exported from a real, logged-in YouTube session
+# (a secondary/throwaway account, not a primary one). A request carrying
+# valid session cookies reads as "real logged-in human" to YouTube
+# regardless of which IP it comes from — the durable fix for the
+# IP-reputation bot wall, vs. the reverse-tunnel workaround which only
+# lasts as long as a dev machine keeps it open. Never committed to git —
+# this file is a credential, equivalent to a password.
+COOKIES_FILE = Path(__file__).parent / "cookies.txt"
+
+
+def apply_auth_opts(ydl_opts: dict, use_home_proxy: bool):
+    if use_home_proxy:
+        ydl_opts["proxy"] = HOME_PROXY
+    if COOKIES_FILE.exists():
+        ydl_opts["cookiefile"] = str(COOKIES_FILE)
+
 
 class CheckRequest(BaseModel):
     url: str
@@ -85,8 +101,7 @@ def check(req: CheckRequest):
         "simulate": True,
         "noplaylist": True,
     }
-    if req.use_home_proxy:
-        ydl_opts["proxy"] = HOME_PROXY
+    apply_auth_opts(ydl_opts, req.use_home_proxy)
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -129,8 +144,7 @@ def merge(req: MergeRequest):
         "outtmpl": outtmpl,
         "merge_output_format": "mp4",
     }
-    if req.use_home_proxy:
-        ydl_opts["proxy"] = HOME_PROXY
+    apply_auth_opts(ydl_opts, req.use_home_proxy)
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -154,3 +168,8 @@ def merge(req: MergeRequest):
 @app.get("/api/yt-dlp-version")
 def version():
     return {"version": yt_dlp.version.__version__}
+
+
+@app.get("/api/auth-status")
+def auth_status():
+    return {"cookies_configured": COOKIES_FILE.exists()}
