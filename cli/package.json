@@ -1,0 +1,41 @@
+{
+  "name": "yt-dlp-tester-cli",
+  "version": "0.1.0",
+  "description": "Interactive OpenTUI client for inspecting and downloading media with a local yt-dlp installation",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "yt-dlp-tester": "bin/yt-dlp-tester.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "bun --preload @opentui/solid/preload src/index.tsx",
+    "build": "bun run scripts/build.ts",
+    "check": "tsc --noEmit",
+    "test": "bun test",
+    "prepack": "bun run build"
+  },
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "dependencies": {
+    "@opentui/core": "0.5.2",
+    "@opentui/solid": "0.5.2",
+    "solid-js": "1.9.12"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "yt-dlp",
+    "tui",
+    "terminal",
+    "solidjs",
+    "opentui"
+  ]
+}
